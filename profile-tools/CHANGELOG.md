@@ -1,5 +1,9 @@
 # Profile tools
 
+## 2.0.3
+
+* Export metadata from both accounts on shared FieldTwin objects, matching by `metaDatumId`, then `vendorId`, then `definitionId`.
+
 ## 2.0.2
 
 * Remove any duplicate XYZ points after the numeric values have been rounded

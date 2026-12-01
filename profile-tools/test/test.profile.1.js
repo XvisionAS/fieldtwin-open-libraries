@@ -271,6 +271,27 @@ describe('ProfileExporter [unit]', function () {
       }
     })
 
+    it('matches shared connection metadata by metaDatumId, then vendorId, then definitionId', function () {
+      const definitionId = 'Std.UValue'
+      const connection = {
+        metaData: [
+          { metaDatumId: 'owner', vendorId: 'UValue', definitionId, value: 6 },
+        ],
+        localAccountMetaData: [
+          { metaDatumId: 'local', vendorId: 'UValue', definitionId, value: 1 },
+          { metaDatumId: 'buried', vendorId: 'BuriedUValue', definitionId, value: 2 },
+        ],
+      }
+      const attributes = exporter.buildObjectAttributes(connection, [
+        { metaDatumId: 'local', vendorId: 'UValue', definitionId },
+        { vendorId: 'BuriedUValue', definitionId },
+        { definitionId },
+      ])
+      assert.deepStrictEqual(attributes.map(attr => [attr.metaDatumId, attr.value]), [
+        ['local', 1], ['buried', 2], ['owner', 6],
+      ])
+    })
+
     it('should omit the attribute if metadata value is undefined #47', function () {
       const connection = structuredClone(mockConnection)
       const wantMetadata = structuredClone(wantById)

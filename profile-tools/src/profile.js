@@ -501,15 +501,13 @@ export class ProfileExporter {
    * @returns {Array<ObjectAttribute>} an array of the resulting attributes
    */
   buildObjectAttributes(fieldObj, metadataIds) {
-    const objectMD = fieldObj.metaData || []
+    const objectMD = [...(fieldObj.metaData || []), ...(fieldObj.localAccountMetaData || [])]
     const attributes = []
     for (const wanted of metadataIds) {
-      const metadataValue = objectMD.find((md) => {
-        return (wanted.metaDatumId && md.metaDatumId === wanted.metaDatumId) ||
-          (wanted.vendorId && md.vendorId === wanted.vendorId) ||
-          (wanted.definitionId && md.definitionId === wanted.definitionId)
-      })
-      if (metadataValue) {
+      for (const key of ['metaDatumId', 'vendorId', 'definitionId']) {
+        if (!wanted[key]) continue
+        const metadataValue = objectMD.find(md => md[key] === wanted[key])
+        if (!metadataValue) continue
         const value = this.getMetadataValue(metadataValue)
         if (value !== undefined && value !== null) {
           attributes.push({
@@ -520,6 +518,7 @@ export class ProfileExporter {
             value: value,
             unit: metadataValue.option || '',
           })
+          break
         }
       }
     }
